@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>员工列表 - 员工管理系统</title>
+    <link rel="stylesheet" th:href="@{/style.css}"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+</head>
+<body>
+<div class="container">
+    <h1>📋 员工信息管理</h1>
+    
+    <!-- 导航栏 -->
+    <div class="nav-bar">
+        <a th:href="@{/employees/new}" class="btn btn-success">➕ 新增员工</a>
+        <div class="user-info">
+            <span sec:authorize="isAuthenticated()">
+                👤 <span sec:authentication="name"></span>
+                &nbsp;|&nbsp;
+                <a th:href="@{/logout}" onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">退出</a>
+                <form id="logoutForm" th:action="@{/logout}" method="post" style="display:none"></form>
+            </span>
+            <span sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}">登录</a>
+            </span>
+        </div>
+    </div>
+
+    <!-- 搜索表单 -->
+    <form method="get" th:action="@{/employees}" class="search-form">
+        <input type="hidden" name="page" value="1" />
+        <input type="hidden" name="size" value="10" />
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="🔍 搜索姓名或邮箱..." />
+        <button type="submit" class="btn btn-primary">搜索</button>
+    </form>
+
+    <!-- 员工表格 -->
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>姓名</th>
+            <th>邮箱</th>
+            <th>部门</th>
+            <th>入职日期</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${employees}">
+            <td th:text="${e.id}"></td>
+            <td><strong th:text="${e.name}"></strong></td>
+            <td th:text="${e.email}"></td>
+            <td>
+                <span style="background: #e3f2fd; padding: 4px 8px; border-radius: 4px; color: #1976d2; font-size: 12px;" 
+                      th:text="${e.department}"></span>
+            </td>
+            <td th:text="${e.hireDate}"></td>
+            <td>
+                <div class="action-links">
+                    <a th:href="@{'/employees/edit/' + ${e.id}}" class="edit-link">✏️ 编辑</a>
+                    <span sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{'/employees/delete/' + ${e.id}}" class="delete-link" 
+                           onclick="return confirm('确定要删除该员工吗？此操作不可恢复！')">🗑️ 删除</a>
+                    </span>
+                </div>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(employees)}" class="empty-state">
+            <td colspan="6">
+                📭 暂无员工记录<br/>
+                <small>点击“新增员工”按钮添加第一条记录</small>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- 分页 -->
+    <div class="pagination" th:if="${totalPages != null && totalPages > 0}">
+        <span th:text="'第 ' + ${currentPage} + ' 页 / 共 ' + ${totalPages} + ' 页'"></span>
+        <div>
+            <a th:if="${currentPage > 1}" th:href="@{/employees(page=${currentPage - 1}, size=10, keyword=${keyword})}">⬅️ 上一页</a>
+            <a th:if="${currentPage < totalPages}" th:href="@{/employees(page=${currentPage + 1}, size=10, keyword=${keyword})}">下一页 ➡️</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+
